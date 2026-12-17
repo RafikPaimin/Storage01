@@ -90,7 +90,14 @@ window.gamesData = [
         summary: 'Commissioned interactive museum exhibition game, developed over 3 months for Sasana Kijang, Bank Negara Malaysia.',
         cover: 'images/thumbs/barter-quest.jpg',
         video: '',
-        screenshots: []
+        screenshots: [
+            'images/barter-quest/shot-01.webp',
+            'images/barter-quest/shot-02.webp',
+            'images/barter-quest/shot-03.webp',
+            'images/barter-quest/shot-04.webp',
+            'images/barter-quest/shot-05.webp',
+            'images/barter-quest/shot-06.webp'
+        ]
     },
     {
         id: 'jawi-rumiverse',
