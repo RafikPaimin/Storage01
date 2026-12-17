@@ -37,7 +37,7 @@ window.gamesData = [
         tags: ['Unity', 'C#', 'Mobile'],
         summary: 'Commercially released mobile title on Android and iOS.',
         cover: 'images/thumbs/mastra.jpg',
-        video: '',
+        video: 'Q3jCak7eOSk',
         screenshots: []
     },
     {
