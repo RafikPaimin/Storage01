@@ -1,0 +1,1400 @@
+/* ============================================
+   MOBILE LAYOUT (< 768px)
+   Phone-OS take on the desktop metaphor:
+   - Taskbar      -> status bar (top)
+   - Desktop icons -> app dock (bottom)
+   - Windows      -> full-screen sheets
+   - Popups       -> bottom sheets
+   This file is self-contained: desktop.css / window.css never load below 768px.
+   ============================================ */
+
+:root {
+    --m-bar: 52px;            /* status bar height (excluding safe area) */
+    --m-dock: 92px;           /* dock height (excluding safe area) */
+    --m-gold: #F2C94C;
+    --m-safe-top: env(safe-area-inset-top, 0px);
+    --m-safe-bottom: env(safe-area-inset-bottom, 0px);
+    --m-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+* {
+    -webkit-tap-highlight-color: transparent;
+}
+
+html,
+body {
+    overflow-x: hidden;
+    overscroll-behavior: none;
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-main);
+    background: linear-gradient(160deg, #3d3888 0%, #2a2660 55%, #211f47 100%);
+    background-attachment: fixed;
+    color: var(--color-text-main);
+    min-height: 100vh;
+    min-height: 100dvh;
+    width: 100%;
+}
+
+/* Lock page scroll while an app sheet is open */
+body:has(.window-container:not(.minimized)) {
+    overflow: hidden;
+}
+
+/* Orientation lock is a tablet/desktop-only feature */
+.orientation-lock {
+    display: none;
+}
+
+/* Font used by the greeting (mirrors desktop.css) */
+@font-face {
+    font-family: 'SalamText';
+    src: url('../fonts/SalamText.subset.woff2') format('woff2'),
+         url('../fonts/SalamText.otf') format('opentype');
+    font-weight: normal;
+    font-style: normal;
+    font-display: swap;
+}
+
+/* ============================================
+   ANIMATIONS
+   ============================================ */
+
+@keyframes m-fadeDown {
+    from { opacity: 0; transform: translateY(-16px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes m-fadeUp {
+    from { opacity: 0; transform: translateY(24px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes m-scaleIn {
+    from { opacity: 0; transform: scale(0.92); }
+    to   { opacity: 1; transform: scale(1); }
+}
+
+@keyframes m-reveal {
+    from { opacity: 0; transform: translateY(12px); }
+    to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes m-borderDraw {
+    from { opacity: 0; transform: translate(-8px, -8px) scale(0.96); }
+    to   { opacity: 1; transform: translate(0, 0) scale(1); }
+}
+
+@keyframes m-fadeIn {
+    from { opacity: 0; }
+    to   { opacity: 1; }
+}
+
+/* Gesture-driven motion (sheets, scrim, press feedback, depth) is NOT done in CSS:
+   js/mobile.js springs the individual `translate` / `scale` / `opacity` properties
+   every frame, so it can be grabbed and reversed at any instant. `translate` and
+   `scale` are used (not `transform`) so they never fight the inline `transform`
+   values main.js writes on windows. */
+
+/* Dim layer under the top-most sheet. Opacity + z-index driven by js/mobile.js */
+#m-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    opacity: 0;
+    pointer-events: none;
+    background: #0a081e;
+    will-change: opacity;
+}
+
+@keyframes m-shake {
+    0%   { transform: rotate(0); }
+    10%  { transform: rotate(-10deg); }
+    20%  { transform: rotate(10deg); }
+    30%  { transform: rotate(-5deg); }
+    40%  { transform: rotate(0); }
+    100% { transform: rotate(0); }
+}
+
+/* ============================================
+   STATUS BAR (taskbar)
+   ============================================ */
+
+.taskbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 99900;
+    box-sizing: border-box;
+    height: calc(var(--m-bar) + var(--m-safe-top));
+    padding: var(--m-safe-top) 12px 0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    color: var(--color-text-light);
+    background: rgba(33, 31, 71, 0.55);
+    backdrop-filter: blur(14px) saturate(140%);
+    -webkit-backdrop-filter: blur(14px) saturate(140%);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    animation: m-fadeDown 0.6s var(--m-ease) both;
+}
+
+.taskbar-left,
+.taskbar-right {
+    display: flex;
+    align-items: center;
+    min-width: 0;
+}
+
+/* Open-app buttons are not needed: sheets are full-screen and close only */
+#taskbar-apps {
+    display: none;
+}
+
+/* News / name pill */
+.latest-btn {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 14px 6px 8px;
+    min-height: 36px;
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    border-radius: 999px;
+    background: rgba(255, 255, 255, 0.1);
+    color: var(--color-text-light);
+    font: inherit;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+}
+
+/* Press highlight is instant on pointer-down; scale is a spring in js/mobile.js */
+.latest-btn:active {
+    background: rgba(255, 255, 255, 0.2);
+    transition: none;
+}
+
+.icon-container {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 22px;
+    height: 22px;
+}
+
+.icon-container svg {
+    display: block;
+    width: 20px;
+    height: 20px;
+    color: var(--m-gold);
+}
+
+.latest-btn.shaking .icon-container {
+    animation: m-shake 1.5s cubic-bezier(.36,.07,.19,.97) infinite;
+}
+
+.btn-label {
+    position: relative;
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: 0.3px;
+    white-space: nowrap;
+}
+
+.notification-dot {
+    position: absolute;
+    top: -10px;
+    right: -14px;
+    min-width: 16px;
+    height: 16px;
+    padding: 0 4px;
+    box-sizing: border-box;
+    display: none; /* JS toggles flex */
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    background: #ff5f57;
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    box-shadow: 0 0 0 2px #2a2660;
+    pointer-events: none;
+}
+
+.taskbar-clock {
+    font-size: 12px;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+    opacity: 0.85;
+    white-space: nowrap;
+    margin-right: 10px;
+}
+
+.divider {
+    width: 1px;
+    height: 18px;
+    margin-right: 6px;
+    background: rgba(255, 255, 255, 0.25);
+}
+
+.settings-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--color-text-light);
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+}
+
+.settings-btn:active {
+    background: rgba(255, 255, 255, 0.18);
+    transition: none;
+}
+
+.settings-btn svg {
+    display: block;
+}
+
+/* ============================================
+   HERO
+   ============================================ */
+
+.content {
+    box-sizing: border-box;
+    min-height: 100vh;
+    min-height: 100dvh;
+    padding:
+        calc(var(--m-bar) + var(--m-safe-top) + 28px)
+        24px
+        calc(var(--m-dock) + var(--m-safe-bottom) + 40px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.hero-section {
+    width: 100%;
+    max-width: 440px;
+    padding-left: 8px; /* room for the offset gold border */
+    box-sizing: border-box;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    animation: m-fadeUp 0.8s var(--m-ease) 0.2s both;
+}
+
+.center-frame {
+    position: relative;
+    box-sizing: border-box;
+    padding: 32px 24px 28px;
+    background: rgba(42, 38, 90, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 14px 30px rgba(0, 0, 0, 0.45);
+    animation: m-scaleIn 0.7s var(--m-ease) 0.35s both;
+}
+
+/* Offset gold border (signature detail from desktop) */
+.center-frame::before {
+    content: '';
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    width: 100%;
+    height: 100%;
+    border: 1px solid rgba(242, 201, 76, 0.6);
+    pointer-events: none;
+    z-index: -1;
+    animation: m-borderDraw 0.6s var(--m-ease) 0.7s both;
+}
+
+.title-group {
+    display: flex;
+    flex-direction: column;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.greeting {
+    font-family: 'SalamText', var(--font-main);
+    font-size: 2.1rem;
+    font-weight: normal;
+    line-height: 1;
+    margin: 0 0 0.4rem;
+    display: flex;
+    align-items: center;
+    width: fit-content;
+    animation: m-reveal 0.6s var(--m-ease) 0.6s both;
+}
+
+.info-icon {
+    display: inline-flex;
+    margin-left: 8px;
+    opacity: 0.5;
+}
+
+.name {
+    font-family: var(--font-main);
+    font-size: clamp(2.2rem, 11vw, 3rem);
+    font-weight: 400;
+    line-height: 1.05;
+    letter-spacing: -1px;
+    margin: 0;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.6rem;
+    color: rgb(255 206 101);
+    animation: m-reveal 0.6s var(--m-ease) 0.75s both;
+}
+
+.highlight-name {
+    font-family: 'Pacifico', cursive;
+    font-size: 1.2em;
+    letter-spacing: 0;
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+}
+
+.role-container {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 8px 10px;
+    margin-top: 0.9rem;
+    font-size: 0.875rem;
+    animation: m-reveal 0.6s var(--m-ease) 0.9s both;
+}
+
+.role {
+    font-weight: 500;
+}
+
+.year-badge {
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.18);
+    font-size: 0.7rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    text-shadow: none;
+}
+
+/* ============================================
+   DOCK (desktop icons)
+   ============================================ */
+
+.desktop-icons-container {
+    position: fixed;
+    z-index: 10;
+    left: max(12px, calc(50% - 220px));
+    right: max(12px, calc(50% - 220px));
+    bottom: calc(12px + var(--m-safe-bottom));
+    box-sizing: border-box;
+    height: var(--m-dock);
+    padding: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    gap: 4px;
+    background: rgba(255, 255, 255, 0.1);
+    backdrop-filter: blur(18px) saturate(150%);
+    -webkit-backdrop-filter: blur(18px) saturate(150%);
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    border-radius: 26px;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
+    animation: m-fadeUp 0.6s var(--m-ease) 0.3s both;
+}
+
+.desktop-icon {
+    flex: 1 1 0;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 6px 4px;
+    border-radius: 18px;
+    cursor: pointer;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: background-color 0.25s ease;
+    animation: m-fadeUp 0.5s var(--m-ease) both;
+}
+
+.desktop-icon:nth-child(1) { animation-delay: 0.45s; }
+.desktop-icon:nth-child(2) { animation-delay: 0.55s; }
+.desktop-icon:nth-child(3) { animation-delay: 0.65s; }
+
+.desktop-icon:active {
+    background: rgba(255, 255, 255, 0.1);
+    transition: none;
+}
+
+.icon-img {
+    width: 52px;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 16px;
+    background: linear-gradient(160deg, rgba(255, 255, 255, 0.22), rgba(255, 255, 255, 0.08));
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25), 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.icon-img svg {
+    width: 32px;
+    height: 32px;
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.25));
+}
+
+.icon-label {
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 500;
+    text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+
+/* Dragged-icon placeholder (from desktop drag mode) is meaningless here */
+.icon-placeholder {
+    display: none;
+}
+
+/* ============================================
+   APP SHEETS (windows)
+   main.js writes inline left/top/width/height/transform for desktop
+   positioning, so those are overridden here.
+   ============================================ */
+
+.window-container {
+    position: fixed !important;
+    top: calc(var(--m-bar) + var(--m-safe-top) + 8px) !important;
+    left: 0 !important;
+    right: 0;
+    /* Skirt: sheet extends below the screen so spring overshoot never exposes a gap */
+    bottom: -60px;
+    padding-bottom: 60px;
+    width: 100% !important;
+    height: auto !important;
+    max-width: none !important;
+    max-height: none !important;
+    transform: none !important;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    resize: none;
+    box-sizing: border-box;
+    color: var(--win-text);
+    /* Material: frosted sheet. Heavy blur keeps the dimmed hero from reading through. */
+    background-color: rgba(246, 246, 250, 0.84);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    border: 1px solid var(--win-border);
+    border-bottom: none;
+    border-radius: 22px 22px 0 0 !important;
+    /* Large surface: soft, wide shadow */
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.28);
+    transition: background-color 0.3s, color 0.3s;
+    /* main.js fades windows with inline opacity; the sheet is moved by translate instead */
+    opacity: 1 !important;
+    /* Springed by js/mobile.js. Default keeps the sheet off-screen before the first frame. */
+    translate: 0 100%;
+    will-change: translate;
+}
+
+body.dark-mode .window-container {
+    background-color: rgba(30, 30, 34, 0.82);
+}
+
+.window-container.minimized {
+    display: none !important;
+}
+
+.window-header {
+    position: relative;
+    flex-shrink: 0;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 6px 10px 0 18px;
+    border-bottom: 1px solid var(--win-border);
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: none; /* header is the drag zone: browser must not claim the pan */
+}
+
+/* Grab handle */
+.window-header::before {
+    content: '';
+    position: absolute;
+    top: 7px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: var(--win-text-sec);
+    opacity: 0.35;
+}
+
+.window-title {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.window-title-text {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.window-icon,
+.app-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.window-icon svg {
+    width: 22px;
+    height: 22px;
+}
+
+.window-controls {
+    display: flex;
+    align-items: center;
+}
+
+.win-btn.minimize,
+.win-btn.maximize {
+    display: none;
+}
+
+.win-btn.close {
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--win-hover);
+    color: var(--win-text);
+    font-size: 15px;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+}
+
+.win-btn.close:active {
+    background: #e81123;
+    color: #fff;
+    transition: none;
+}
+
+.window-body {
+    flex: 1;
+    min-height: 0;
+    display: flex;
+    overflow: hidden;
+}
+
+.window-sidebar {
+    display: none;
+}
+
+.window-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+.content-header {
+    flex-shrink: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: 12px;
+    padding: 14px 16px;
+    border-bottom: 1px solid var(--win-border);
+}
+
+.breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--win-text-sec);
+    min-width: 0;
+}
+
+.crumb-item,
+.crumb-separator {
+    white-space: nowrap;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+.crumb-item:last-child {
+    color: var(--win-text);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+
+.search-bar {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 10px 14px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    background: var(--win-hover);
+}
+
+.search-bar:focus-within {
+    border-color: var(--m-gold);
+}
+
+.search-bar input {
+    width: 100%;
+    border: none;
+    outline: none;
+    background: transparent;
+    color: var(--win-text);
+    font-family: inherit;
+    font-size: 16px; /* >=16px stops iOS zooming on focus */
+}
+
+.search-icon {
+    font-size: 13px;
+    opacity: 0.5;
+}
+
+.content-grid {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y; /* browser scrolls; pull-down at scrollTop 0 is taken over by js/mobile.js */
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+    grid-auto-rows: max-content;
+    align-content: start;
+    gap: 12px;
+    padding: 16px 16px calc(24px + var(--m-safe-bottom));
+}
+
+.grid-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    padding: 16px 8px 14px;
+    border-radius: 16px;
+    background: var(--win-hover);
+    text-align: center;
+    cursor: pointer;
+    transition: background-color 0.25s ease;
+}
+
+.grid-item:active {
+    background: var(--win-border);
+    transition: none;
+}
+
+.grid-icon {
+    font-size: 36px;
+    line-height: 1;
+}
+
+.grid-label {
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.3;
+    color: var(--win-text);
+    word-break: break-word;
+}
+
+.grid-sub {
+    font-size: 11px;
+    color: var(--win-text-sec);
+}
+
+/* ============================================
+   RESUME (PDF viewer sheet)
+   ============================================ */
+
+.window-body.pdf-body {
+    flex-direction: column;
+    background: #525659;
+}
+
+.pdf-toolbar {
+    flex-shrink: 0;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 0 12px 0 16px;
+    background: #323639;
+    color: #f1f1f1;
+    font-size: 13px;
+}
+
+/* Zoom controls are decorative and cramped on phones; keep page count + save */
+.pdf-tool:not(:first-child),
+.pdf-divider {
+    display: none;
+}
+
+.pdf-tool {
+    opacity: 0.8;
+}
+
+.pdf-save-btn {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 34px;
+    padding: 0 14px;
+    border: none;
+    border-radius: 999px;
+    background: var(--m-gold);
+    color: #333;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.pdf-save-btn:active {
+    background: #dbb440;
+}
+
+.pdf-content {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    padding: 16px 12px calc(28px + var(--m-safe-bottom));
+}
+
+.resume-paper {
+    box-sizing: border-box;
+    width: 100%;
+    padding: 28px 20px;
+    border-radius: 4px;
+    background: #fff;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+    color: #333;
+    font-family: 'Inter', sans-serif;
+}
+
+body.dark-mode .resume-paper {
+    filter: brightness(0.95);
+}
+
+.resume-header {
+    border-bottom: 2px solid #333;
+    padding-bottom: 16px;
+    margin-bottom: 22px;
+}
+
+.resume-header h1 {
+    margin: 0;
+    font-size: 24px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+}
+
+.resume-subtitle {
+    margin: 4px 0 12px;
+    font-size: 15px;
+    font-weight: 500;
+    color: #666;
+}
+
+.resume-contact {
+    font-size: 12px;
+    line-height: 1.8;
+    color: #555;
+}
+
+.resume-contact span {
+    white-space: nowrap; /* keep each icon with its text */
+}
+
+.resume-section {
+    margin-bottom: 24px;
+}
+
+.resume-section h2 {
+    margin: 0 0 12px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #eee;
+    font-size: 14px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    color: #333;
+}
+
+.resume-section p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.6;
+    color: #444;
+}
+
+.resume-item {
+    margin-bottom: 14px;
+}
+
+.resume-row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 2px 12px;
+    margin-bottom: 4px;
+}
+
+.resume-item h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 700;
+}
+
+.resume-item span {
+    font-size: 12px;
+    font-weight: 500;
+    color: #666;
+}
+
+.skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.skill-tag {
+    padding: 5px 10px;
+    border-radius: 6px;
+    background: #f0f0f0;
+    font-size: 12px;
+    font-weight: 500;
+    color: #444;
+}
+
+/* ============================================
+   BOTTOM SHEETS (settings + updates popups)
+   ============================================ */
+
+.settings-popup {
+    display: none; /* JS toggles block */
+    position: fixed;
+    z-index: 99950;
+    top: auto;
+    left: 0;
+    right: 0;
+    bottom: -60px; /* skirt, see .window-container */
+    width: auto;
+    max-height: 80dvh;
+    box-sizing: border-box;
+    padding: 30px 20px calc(84px + var(--m-safe-bottom));
+    overflow-y: auto;
+    border-radius: 22px 22px 0 0;
+    background: rgba(255, 255, 255, 0.86);
+    backdrop-filter: blur(28px) saturate(160%);
+    -webkit-backdrop-filter: blur(28px) saturate(160%);
+    color: var(--color-text-main);
+    box-shadow: 0 -12px 40px rgba(0, 0, 0, 0.25);
+    translate: 0 100%; /* springed by js/mobile.js */
+    will-change: translate;
+}
+
+body.dark-mode .settings-popup {
+    background: rgba(32, 32, 32, 0.84);
+    color: var(--color-text-light);
+}
+
+/* Drag zones: settings sheet is small enough to drag from anywhere;
+   updates sheet drags from the handle + header and scrolls its list. */
+#settings-popup,
+.popup-arrow,
+.updates-header {
+    touch-action: none;
+}
+
+/* Arrow becomes the sheet's grab handle */
+.popup-arrow {
+    position: absolute;
+    top: 9px;
+    left: 50%;
+    width: 36px;
+    height: 4px;
+    margin-left: -18px;
+    border-radius: 2px;
+    background: rgba(0, 0, 0, 0.2);
+}
+
+body.dark-mode .popup-arrow {
+    background: rgba(255, 255, 255, 0.25);
+}
+
+/* Settings sheet */
+#settings-popup::before {
+    content: 'Settings';
+    display: block;
+    margin-bottom: 16px;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Taskbar position + double-click options don't apply to the phone layout */
+.settings-divider,
+#settings-popup .settings-group:has(#single-click-toggle),
+#settings-popup .settings-group:has(.position-toggles) {
+    display: none !important;
+}
+
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.settings-group.horizontal-group {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 56px;
+    padding: 0 16px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.05);
+}
+
+body.dark-mode .settings-group.horizontal-group {
+    background: rgba(255, 255, 255, 0.06);
+}
+
+.settings-label {
+    font-size: 15px;
+    font-weight: 500;
+}
+
+/* Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    flex-shrink: 0;
+    width: 52px;
+    height: 30px;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    inset: 0;
+    cursor: pointer;
+    background: rgba(0, 0, 0, 0.15);
+    transition: 0.3s;
+}
+
+body.dark-mode .slider {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.slider::before {
+    content: '';
+    position: absolute;
+    left: 3px;
+    bottom: 3px;
+    width: 24px;
+    height: 24px;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+    transition: 0.3s;
+}
+
+.slider.round {
+    border-radius: 30px;
+}
+
+.slider.round::before {
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background: var(--m-gold);
+}
+
+input:checked + .slider::before {
+    transform: translateX(22px);
+}
+
+/* Updates sheet */
+.updates-popup {
+    padding: 22px 0 calc(60px + var(--m-safe-bottom));
+    display: none;
+    overflow: hidden;
+}
+
+.updates-header {
+    padding: 8px 20px 12px;
+    border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+}
+
+body.dark-mode .updates-header {
+    border-bottom-color: rgba(255, 255, 255, 0.1);
+}
+
+.updates-title {
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.updates-list {
+    max-height: 60dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    touch-action: pan-y;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    padding: 12px 12px 20px;
+}
+
+.update-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.04);
+    color: inherit;
+    text-decoration: none;
+}
+
+body.dark-mode .update-item {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.update-img {
+    flex-shrink: 0;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #ddd;
+}
+
+.update-content {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.update-msg {
+    font-size: 14px;
+    line-height: 1.45;
+}
+
+.update-time {
+    font-size: 12px;
+    opacity: 0.6;
+}
+
+/* ============================================
+   CONTEXT MENUS (long-press)
+   ============================================ */
+
+.context-menu {
+    display: none;
+    position: absolute;
+    z-index: 99999;
+    width: 200px;
+    padding: 6px;
+    box-sizing: border-box;
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 14px;
+    background: rgba(255, 255, 255, 0.92);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    box-shadow: 0 10px 32px rgba(0, 0, 0, 0.3);
+    color: var(--color-text-main);
+    font-family: var(--font-main);
+    font-size: 15px;
+    user-select: none;
+    -webkit-user-select: none;
+}
+
+body.dark-mode .context-menu {
+    background: rgba(32, 32, 32, 0.92);
+    border-color: rgba(255, 255, 255, 0.12);
+    color: #fff;
+}
+
+.menu-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 44px;
+    padding: 0 12px;
+    border-radius: 10px;
+    cursor: pointer;
+}
+
+.menu-item:active {
+    background: rgba(0, 0, 0, 0.08);
+}
+
+body.dark-mode .menu-item:active {
+    background: rgba(255, 255, 255, 0.12);
+}
+
+.menu-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 16px;
+    opacity: 0.7;
+}
+
+.menu-separator {
+    height: 1px;
+    margin: 4px 6px;
+    background: rgba(0, 0, 0, 0.1);
+}
+
+body.dark-mode .menu-separator {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.menu-label {
+    padding: 8px 12px;
+    font-size: 12px;
+    opacity: 0.5;
+}
+
+/* ============================================
+   SMALL PHONES (< 360px)
+   ============================================ */
+
+@media (max-width: 359px) {
+    .taskbar {
+        padding-left: 8px;
+        padding-right: 6px;
+    }
+
+    .latest-btn {
+        padding-right: 12px;
+    }
+
+    .btn-label {
+        font-size: 12px;
+        letter-spacing: 0;
+    }
+
+    .taskbar-clock {
+        font-size: 11px;
+        margin-right: 4px;
+    }
+
+    .divider {
+        display: none;
+    }
+
+    .center-frame {
+        padding: 26px 18px 22px;
+    }
+
+    .icon-img {
+        width: 46px;
+        height: 46px;
+    }
+}
+
+/* ============================================
+   REDUCED MOTION
+   ============================================ */
+
+/* js/mobile.js also skips springs under this query (instant snap, no press scale).
+   Sheets get a short crossfade instead of motion. */
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+    }
+
+    .window-container,
+    .settings-popup {
+        animation: m-fadeIn 0.15s linear both !important;
+    }
+
+    #m-scrim {
+        transition: opacity 0.15s linear;
+    }
+}
+
+/* Resume lists (real resume content) */
+.resume-section ul { margin: 0; padding-left: 20px; }
+.resume-section li { font-size: 13px; line-height: 1.6; color: #444; margin-bottom: 4px; }
+.resume-item .resume-company { margin-bottom: 4px; font-size: 14px; }
+.resume-item .resume-company strong { font-weight: 700; }
+.resume-item ul { margin: 0 0 4px; padding-left: 20px; }
+.resume-item li { font-size: 13px; line-height: 1.6; color: #444; margin-bottom: 4px; }
+
+/* Embedded real PDF */
+.pdf-content.pdf-embed { padding: 0; overflow: hidden; display: block; }
+.pdf-frame { display: block; width: 100%; height: 100%; border: 0; background: #525659; }
+
+/* Games Portfolio */
+.game-card .game-thumb { width: 100%; aspect-ratio: 16/10; object-fit: cover; border-radius: 6px; }
+.content-grid.game-detail-wrap { display: block; }
+.game-detail { width: 100%; display: flex; flex-direction: column; gap: 14px; }
+.game-back { align-self: flex-start; background: var(--win-hover); color: var(--win-text); border: 1px solid var(--win-border); border-radius: 4px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+.game-head { display: flex; gap: 16px; align-items: flex-start; }
+.game-cover { width: 140px; aspect-ratio: 16/10; object-fit: cover; border-radius: 8px; flex: none; }
+.game-cover-emoji { display: flex; align-items: center; justify-content: center; font-size: 56px; background: var(--win-hover); }
+.game-title { margin: 0 0 6px; font-size: 22px; color: var(--win-text); }
+.game-meta { font-size: 13px; color: var(--win-text-sec); line-height: 1.6; }
+.game-meta b { color: var(--win-text); font-weight: 500; }
+.game-summary { margin: 0; font-size: 14px; line-height: 1.6; color: var(--win-text); }
+.game-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.game-tags span { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: var(--win-hover); color: var(--win-text-sec); }
+.game-video { position: relative; aspect-ratio: 16/9; border-radius: 8px; overflow: hidden; background: #000; }
+.game-video iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.game-sub { margin: 4px 0 0; font-size: 14px; color: var(--win-text); }
+.game-shots { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+.game-shots img { width: 100%; aspect-ratio: 16/9; object-fit: cover; border-radius: 6px; display: block; }
+.game-shot-empty { grid-column: 1 / -1; padding: 28px; text-align: center; font-size: 13px; color: var(--win-text-sec); border: 1px dashed var(--win-border); border-radius: 8px; }
+.game-head { flex-direction: column; } .game-cover { width: 100%; }
+
+.content-grid.game-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+.game-tile { border-radius: 10px; overflow: hidden; cursor: pointer; background: var(--win-hover); border: 1px solid var(--win-border); transition: transform .15s, box-shadow .15s; }
+.game-tile:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.25); }
+.game-tile-art { position: relative; aspect-ratio: 16/10; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, hsl(var(--h) 65% 45%), hsl(calc(var(--h) + 40) 70% 28%)); }
+.game-tile-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.game-tile-emoji { font-size: 52px; filter: drop-shadow(0 3px 6px rgba(0,0,0,.35)); }
+.game-tile-info { padding: 10px 12px 12px; }
+.game-tile-title { font-size: 14px; font-weight: 600; color: var(--win-text); line-height: 1.3; }
+.game-tile-sub { font-size: 11px; color: var(--win-text-sec); margin-top: 2px; }
+
+.game-link { align-self: flex-start; font-size: 13px; padding: 6px 14px; border-radius: 6px; background: var(--win-hover); color: var(--win-text); border: 1px solid var(--win-border); text-decoration: none; }
+.game-link:hover { text-decoration: underline; }
+
+.tagline {
+    margin: 0.8rem 0 0;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    color: rgba(255, 255, 255, 0.82);
+    animation: m-reveal 0.6s var(--m-ease) 1.05s both;
+}
+.tagline-hook { color: var(--m-gold); font-weight: 700; }
+.tagline-types { color: #fff; font-weight: 600; border-bottom: 1px solid rgba(242, 201, 76, 0.7); }
+
+/* Greeting tooltip: tap "Salam!" (no hover on touch) */
+.greeting { position: relative; z-index: 20; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.greeting::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    left: 0;
+    top: calc(100% + 8px);
+    padding: 6px 10px;
+    border-radius: 6px;
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    color: #fff;
+    font-family: var(--font-main);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-4px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    pointer-events: none;
+    z-index: 10;
+}
+.greeting.show-tip::after { opacity: 1; visibility: visible; transform: translateY(0); }
+.greeting.show-tip .info-icon { opacity: 1; }
+
+.game-tile-art img.fit-contain { object-fit: contain; padding: 10px; box-sizing: border-box; }
+.game-cover.fit-contain { object-fit: contain; background: var(--win-hover); padding: 6px; box-sizing: border-box; }
+
+.header-tools { display: flex; align-items: center; gap: 10px; }
+.view-toggle { display: flex; border: 1px solid var(--win-border); border-radius: 6px; overflow: hidden; flex: none; }
+.view-toggle button { display: flex; align-items: center; justify-content: center; width: 32px; height: 28px; border: none; background: transparent; color: var(--win-text-sec); cursor: pointer; padding: 0; }
+.view-toggle button + button { border-left: 1px solid var(--win-border); }
+.view-toggle button:hover { background: var(--win-hover); }
+.view-toggle button.active { background: var(--win-hover); color: var(--win-text); }
+.content-grid.game-list { display: flex; flex-direction: column; gap: 8px; }
+.game-row { display: flex; align-items: center; gap: 14px; padding: 8px; border-radius: 8px; cursor: pointer; border: 1px solid var(--win-border); background: var(--win-hover); transition: transform .15s; }
+.game-row:hover { transform: translateX(3px); }
+.game-row .game-tile-art { width: 112px; flex: none; border-radius: 6px; overflow: hidden; }
+.game-row .game-tile-emoji { font-size: 30px; }
+.game-row-main { flex: 1; min-width: 0; }
+.game-row-meta { font-size: 12px; color: var(--win-text-sec); white-space: nowrap; padding-right: 8px; }
+.header-tools .search-bar { flex: 1; min-width: 0; }
+.game-row .game-tile-art { width: 88px; }
+.game-row-meta { display: none; }
+
+.blend { mix-blend-mode: multiply; }
+.game-cover-bg { position: relative; overflow: hidden; }
+.game-cover-bg img { width: 100%; height: 100%; object-fit: contain; padding: 6px; box-sizing: border-box; display: block; }
+
+/* Screenshot lightbox (in-page modal) */
+.shot-lb { position: fixed; inset: 0; z-index: 100000; background: rgba(0,0,0,.82); display: flex; align-items: center; justify-content: center; padding: 48px 56px; }
+.shot-lb img { max-width: 100%; max-height: 100%; border-radius: 8px; box-shadow: 0 10px 40px rgba(0,0,0,.6); object-fit: contain; }
+.shot-lb button { position: absolute; border: 0; background: rgba(255,255,255,.15); color: #fff; cursor: pointer; border-radius: 50%; width: 40px; height: 40px; font-size: 22px; line-height: 1; display: flex; align-items: center; justify-content: center; }
+.shot-lb button:hover { background: rgba(255,255,255,.3); }
+.shot-lb .lb-close { top: 12px; right: 12px; }
+.shot-lb .lb-prev { left: 10px; top: 50%; transform: translateY(-50%); }
+.shot-lb .lb-next { right: 10px; top: 50%; transform: translateY(-50%); }
+.shot-lb .lb-count { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); color: #fff; font-size: 13px; background: rgba(0,0,0,.45); padding: 3px 10px; border-radius: 12px; }
+
+/* Image loading placeholder */
+@keyframes img-shimmer { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+@keyframes img-fade { from { opacity: 0; } to { opacity: 1; } }
+img.img-loading { color: transparent; background: linear-gradient(100deg, rgba(128,128,128,.18) 30%, rgba(255,255,255,.28) 50%, rgba(128,128,128,.18) 70%) 0 0 / 200% 100%; animation: img-shimmer 1.2s linear infinite; }
+img.img-loaded { animation: img-fade .3s ease-out; }
+.shot-lb img.img-loading { width: min(80vw, 900px); aspect-ratio: 16 / 9; }

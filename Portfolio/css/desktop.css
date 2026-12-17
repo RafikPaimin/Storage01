@@ -1,0 +1,1421 @@
+/* Desktop & Tablet Layout */
+
+/* Orientation Lock: this stylesheet only loads at >=768px (see index.html), so this
+   only affects tablet/desktop - phones keep their normal portrait usage via mobile.css */
+.orientation-lock {
+    display: none;
+}
+
+@media (orientation: portrait) {
+    body > *:not(.orientation-lock) {
+        display: none !important;
+    }
+
+    .orientation-lock {
+        display: flex;
+        position: fixed;
+        inset: 0;
+        z-index: 999999;
+        background: #211f47;
+        color: #fff;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        gap: 16px;
+        padding: 24px;
+        font-family: var(--font-main);
+    }
+
+    .orientation-lock svg {
+        animation: rotate-hint 1.6s ease-in-out infinite;
+    }
+
+    .orientation-lock p {
+        margin: 0;
+        font-size: 16px;
+        line-height: 1.5;
+        opacity: 0.85;
+    }
+
+    @keyframes rotate-hint {
+        0%, 100% { transform: rotate(0deg); }
+        50% { transform: rotate(90deg); }
+    }
+}
+
+body {
+    margin: 0;
+    padding: 0;
+    font-family: var(--font-main);
+    background: linear-gradient(135deg, #3d3888, #211f47);
+    background-attachment: fixed;
+    color: var(--color-text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden; /* Prevent horizontal scrollbar during entrance animations */
+}
+
+/* ============================================
+   ENTRANCE ANIMATIONS
+   ============================================ */
+
+/* Fade In Up Animation */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Fade In Down Animation (for taskbar) */
+@keyframes fadeInDown {
+    from {
+        opacity: 0;
+        transform: translateY(-20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Fade In Scale Animation */
+@keyframes fadeInScale {
+    from {
+        opacity: 0;
+        transform: scale(0.8);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+/* Fade In from Right */
+@keyframes fadeInRight {
+    from {
+        opacity: 0;
+        transform: translateX(40px);
+    }
+    to {
+        opacity: 1;
+        transform: translateX(0);
+    }
+}
+
+/* Gentle Reveal Animation */
+@keyframes gentleReveal {
+    from {
+        opacity: 0;
+        transform: translateY(15px) scale(0.98);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+    }
+}
+
+/* Border Draw Animation for center-frame */
+@keyframes borderDraw {
+    from {
+        opacity: 0;
+        transform: translate(-12px, -12px) scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-12px, -12px) scale(1);
+    }
+}
+
+/* Stagger Animation Classes */
+.animate-entrance {
+    opacity: 0;
+    animation-fill-mode: forwards;
+    animation-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.taskbar {
+    height: var(--taskbar-height);
+    background-color: var(--color-taskbar-bg);
+    
+    /* Glassmorphism Effect */
+    backdrop-filter: blur(5px);
+    -webkit-backdrop-filter: blur(5px);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 4px 30px rgba(0, 0, 0, 0.2);
+    
+    width: 100%;
+    position: fixed;
+    left: 0;
+    z-index: 99900;
+    color: var(--color-text-light);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    box-sizing: border-box;
+    
+    top: var(--taskbar-top);
+    bottom: var(--taskbar-bottom);
+    
+    /* Entrance Animation */
+    animation: fadeInDown 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.taskbar-left, .taskbar-right {
+    display: flex;
+    align-items: center;
+    height: 100%; /* Ensure they fill the taskbar height */
+}
+
+/* Taskbar element entrance animations */
+.taskbar-left {
+    opacity: 0;
+    animation: fadeInDown 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.2s forwards;
+}
+
+.taskbar-right {
+    opacity: 0;
+    animation: fadeInDown 0.5s cubic-bezier(0.22, 1, 0.36, 1) 0.35s forwards;
+}
+
+/* Latest/News Button */
+.latest-btn {
+    background: none;
+    border: none;
+    padding: 6px 12px;
+    cursor: pointer;
+    color: var(--color-text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.9;
+    transition: opacity 0.2s ease, transform 0.1s ease, background-color 0.2s ease;
+    gap: 8px; /* Space between icon and text */
+    border-radius: 0; /* No radius by default */
+}
+
+/* Icon Container to hold Icon + Dot together */
+.icon-container {
+    position: relative; /* Notification dot relative to this container */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Button Label */
+.btn-label {
+    font-size: 14px;
+    font-weight: 500;
+    letter-spacing: 1px;
+    position: relative;
+    display: inline-block;
+}
+
+/* Shake Animation Class */
+.latest-btn.shaking .icon-container {
+    /* Shake the container (icon + dot) */
+    animation: shake 1.5s cubic-bezier(.36,.07,.19,.97) infinite;
+}
+
+/* Remove rotation from button, apply to svg only */
+@keyframes shake {
+    /* Shake phase (0% - 40%) - Slower and smoother */
+    0% { transform: rotate(0); }
+    10% { transform: rotate(-8deg); }
+    20% { transform: rotate(8deg); }
+    30% { transform: rotate(-4deg); }
+    40% { transform: rotate(0); }
+    /* Pause phase (40% - 100%) */
+    100% { transform: rotate(0); }
+}
+
+.latest-btn:hover {
+    opacity: 1;
+    background-color: rgba(255, 255, 255, 0.1);
+    border-radius: 0; /* Remove border radius on hover */
+}
+
+.latest-btn:hover .icon-container {
+    animation: none; /* Pause shaking on hover */
+}
+
+.latest-btn svg {
+    display: block;
+}
+
+/* Notification Dot */
+.notification-dot {
+    position: absolute; /* Changed from relative to absolute */
+    top: -8px;
+    right: -10px;
+    min-width: 16px; 
+    height: 16px;
+    background-color: #ff5f57;
+    border-radius: 4px; /* Rounded rectangle */
+    box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+    
+    color: white;
+    font-size: 9px; /* Slightly smaller font to fit nicely */
+    font-weight: bold;
+    display: none; /* Hidden by default, JS toggles flex */
+    align-items: center;
+    justify-content: center;
+    padding: 0 4px;
+    box-sizing: border-box;
+    pointer-events: none;
+    z-index: 10;
+}
+
+/* Removed dot-pulse keyframes */
+
+.taskbar-clock {
+    font-size: 0.875rem;
+    font-weight: 500;
+    margin-right: 1rem; /* 16px */
+    font-variant-numeric: tabular-nums;
+    opacity: 0.9;
+    position: relative;
+    cursor: default;
+}
+
+/* Tooltip Styles (Shared) */
+[data-tooltip] {
+    position: relative; /* Needed for positioning the pseudo-element */
+}
+
+[data-tooltip]::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    background: rgba(0, 0, 0, 0.8);
+    color: white;
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 0.75rem; /* 12px */
+    white-space: nowrap;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(-5px);
+    transition: opacity 0.2s ease, transform 0.2s ease, visibility 0.2s;
+    pointer-events: none;
+    box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    border: 1px solid rgba(255,255,255,0.1);
+    z-index: 100;
+}
+
+[data-tooltip]:hover::after {
+    opacity: 1;
+    visibility: visible;
+    transform: translateY(0);
+}
+
+/* Clock Tooltip Specifics */
+.taskbar-clock::after {
+    top: 150%;
+    right: 0;
+}
+
+/* Start/News Button Tooltip Specifics */
+.latest-btn[data-tooltip]::after {
+    left: 0; /* Align left */
+    transform: translateY(5px);
+    top: 150%; /* Position below */
+    bottom: auto;
+    white-space: nowrap;
+}
+
+.latest-btn[data-tooltip]:hover::after {
+    transform: translateY(0);
+}
+
+/* Settings Button Tooltip Specifics */
+.settings-btn[data-tooltip]::after {
+    top: 150%;
+    right: 0;
+    width: max-content;
+}
+
+/* Greeting Tooltip Specifics */
+    /* Fonts */
+    @font-face {
+        font-family: 'SalamText';
+        /* Subsetted to only the glyphs the .greeting text ("Salam! ") actually uses (see
+           css/desktop.css .greeting) - 3KB instead of 121KB. If that text ever changes to
+           include other characters, re-subset from fonts/SalamText.otf or they'll silently
+           fail to render. */
+        src: url('../fonts/SalamText.subset.woff2') format('woff2'),
+             url('../fonts/SalamText.otf') format('opentype');
+        font-weight: normal;
+        font-style: normal;
+        font-display: swap;
+    }
+    
+    .greeting {
+        font-family: 'SalamText', var(--font-main);
+        font-size: 3.2rem; /* ~51px */
+        font-weight: normal;
+        margin: 0 0 0.3rem 0;
+        line-height: 1;
+        opacity: 0.9;
+        display: flex;
+        align-items: center;
+        cursor: help;
+        position: relative;
+        width: fit-content;
+        align-self: flex-start;
+    }
+
+.greeting::after {
+    bottom: 100%; /* Show above the text */
+    left: 50%;
+    transform: translateX(-50%) translateY(5px);
+    margin-bottom: 8px;
+    font-weight: 400; /* Reset font weight for tooltip text */
+    letter-spacing: normal;
+    font-family: var(--font-main); /* Reset font to main UI font */
+}
+
+.greeting:hover::after {
+    transform: translateX(-50%) translateY(0);
+}
+
+.info-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    margin-left: 8px;
+    opacity: 0.6;
+    transition: opacity 0.2s ease;
+}
+
+.greeting:hover .info-icon {
+    opacity: 1;
+}
+
+.divider {
+    width: 1px;
+    height: 16px;
+    background-color: rgba(255, 255, 255, 0.3);
+    margin-right: 16px;
+}
+
+.settings-btn {
+    background: none;
+    border: none;
+    padding: 4px;
+    cursor: pointer;
+    color: var(--color-text-light);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.8;
+    transition: opacity 0.2s ease;
+}
+
+.settings-btn:hover {
+    opacity: 1;
+}
+
+.settings-btn svg {
+    display: block;
+}
+
+.content {
+    /* Padding matches taskbar height + 20px spacing */
+    padding-top: calc(var(--taskbar-height) + 20px);
+    padding-bottom: 20px;
+    padding-left: 20px;
+    /* Reserve space for the absolutely-positioned desktop-icons-container (80px icon + 20px offset + 20px gap)
+       so the centered hero card never overlaps it on narrower viewports */
+    padding-right: 120px;
+
+    flex-grow: 1; /* Allow content to fill remaining space */
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-width: 0; /* Allow flex child (hero-section) to shrink below its content size */
+}
+
+/* Hero Section Styles */
+.hero-section {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    color: white;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+    
+    /* Entrance Animation */
+    opacity: 0;
+    animation: fadeInUp 0.8s cubic-bezier(0.22, 1, 0.36, 1) 0.3s forwards;
+}
+
+.center-frame {
+    /* Glass Layer - Adjusted to match reference (Deep Purple-Blue) */
+    background: rgba(42, 38, 90, 0.85);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.6);
+    
+    /* Remove direct border, using pseudo-element instead */
+    border: none;
+    
+    padding: clamp(28px, 5vw, 60px) clamp(24px, 6vw, 80px);
+    max-width: 100%;
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    
+    /* Entrance Animation */
+    opacity: 0;
+    animation: fadeInScale 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.5s forwards;
+}
+
+/* The Misaligned/Separated Gold Border Layer */
+.center-frame::before {
+    content: '';
+    position: absolute;
+    /* Create an offset border effect */
+    top: -12px;
+    left: -12px;
+    width: 100%;
+    height: 100%;
+    
+    border: 1px solid rgba(242, 201, 76, 0.6); /* Gold border */
+    pointer-events: none;
+    z-index: -1; /* Sits behind the glass layer */
+    
+    /* Entrance Animation for border */
+    opacity: 0;
+    animation: borderDraw 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.8s forwards;
+}
+
+/* Ensure no second pseudo-element interferes */
+.center-frame::after {
+    content: none;
+}
+
+.title-group {
+    display: flex;
+    flex-direction: column;
+    width: fit-content; /* Ensure the container fits the content width */
+    user-select: none; /* Prevent text selection */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+/* Greeting (Top Left) */
+.greeting {
+    font-family: 'SalamText', var(--font-main);
+    font-size: clamp(1.8rem, 4vw, 3.2rem);
+    font-weight: normal;
+    margin: 0 0 0.3rem 0;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    cursor: help;
+    position: relative;
+    width: fit-content;
+    align-self: flex-start;
+    
+    /* Entrance Animation - Stagger 1 */
+    opacity: 0;
+    animation: gentleReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.7s forwards;
+}
+
+/* Name (Middle) */
+.name {
+    font-family: var(--font-main);
+    font-size: clamp(2.4rem, 6vw, 5rem);
+    font-weight: 400; /* Removed bold weight (700 -> 400) */
+    margin: 0;
+    letter-spacing: -2px;
+    line-height: 1;
+    display: flex;
+    align-items: baseline; /* Align text on baseline */
+    gap: 1.2rem;
+    
+    /* Inset/Pressed Effect for "I'm" */
+    color: rgb(255 206 101);
+    
+    /* Entrance Animation - Stagger 2 */
+    opacity: 0;
+    animation: gentleReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) 0.9s forwards;
+}
+
+.highlight-name {
+    font-family: 'Pacifico', cursive;
+    font-weight: 400;
+    letter-spacing: 0;
+    font-size: 1.2em; /* Make script font slightly larger relative to "I'm" */
+    
+    /* Reset Inset Effect and Apply Highlight Style for "Rafik" */
+    color: #fff;
+    text-shadow: 0 2px 10px rgba(0, 0, 0, 0.2); /* Floating shadow instead of inset */
+}
+
+/* Role (Bottom Right) */
+.role-container {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem; /* 10px */
+    font-size: 0.875rem; /* 14px */
+    margin-top: 0.3rem;
+    align-self: flex-start; /* Changed from flex-end to flex-start */
+    margin-left: 0.2rem; /* Small offset to align visually with text above */
+    
+    /* Entrance Animation - Stagger 3 */
+    opacity: 0;
+    animation: gentleReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.1s forwards;
+}
+
+.role {
+    font-weight: 500;
+}
+
+.year-badge {
+    background: rgba(255, 255, 255, 0.2);
+    backdrop-filter: blur(4px);
+    padding: 0.375rem 0.75rem; /* 6px 12px */
+    border-radius: 20px;
+    font-size: 0.875rem; /* 14px */
+    font-weight: 600;
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+body.taskbar-bottom .taskbar {
+    top: auto;
+    bottom: 0;
+    border-bottom: none;
+    border-top: 1px solid rgba(255, 255, 255, 0.15);
+}
+
+body.taskbar-bottom .content {
+    padding-top: 20px;
+    padding-bottom: calc(var(--taskbar-height) + 20px);
+}
+
+/* Desktop Icons */
+.desktop-icons-container {
+    position: absolute;
+    top: 80px; /* Below taskbar */
+    right: 20px; /* Align to right */
+    bottom: 20px;
+    width: auto;
+    display: flex;
+    flex-direction: column; /* Stack vertically like desktop icons */
+    align-items: flex-end; /* Align icons to the right edge */
+    gap: 20px;
+    pointer-events: none; /* Allow clicks to pass through container */
+    z-index: 10;
+}
+
+/* Taskbar moved to bottom - icons start near the (now taskbar-free) top edge instead,
+   and leave room at the bottom for the taskbar there */
+body.taskbar-bottom .desktop-icons-container {
+    top: 20px;
+    bottom: calc(var(--taskbar-height) + 20px);
+}
+
+.desktop-icon {
+    width: 80px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    cursor: default; /* Default cursor instead of grab */
+    pointer-events: auto;
+    padding: 10px;
+    border-radius: 4px;
+    transition: background-color 0.2s, transform 0.2s;
+    
+    /* Entrance Animation - Staggered via nth-child */
+    opacity: 0;
+    animation: fadeInRight 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+/* Staggered Entrance for Desktop Icons */
+.desktop-icon:nth-child(1) {
+    animation-delay: 0.4s;
+}
+
+.desktop-icon:nth-child(2) {
+    animation-delay: 0.55s;
+}
+
+.desktop-icon:nth-child(3) {
+    animation-delay: 0.7s;
+}
+
+.desktop-icon:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.desktop-icon:active {
+    cursor: grabbing;
+}
+
+.icon-img {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    margin-bottom: 5px;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.3));
+}
+
+.icon-label {
+    color: white;
+    font-size: 13px;
+    text-align: center;
+    text-shadow: 0 1px 2px rgba(0,0,0,0.8);
+    word-wrap: break-word;
+    line-height: 1.2;
+    padding: 2px 4px;
+    border-radius: 2px;
+    user-select: none; /* Prevent text selection */
+    -webkit-user-select: none;
+    -moz-user-select: none;
+    -ms-user-select: none;
+}
+
+/* Selected state (like clicking an icon) */
+.desktop-icon.selected .icon-label {
+    background-color: rgba(0, 100, 200, 0.6);
+}
+
+/* Context Menu */
+.context-menu {
+    display: none; /* Hidden by default */
+    position: absolute;
+    z-index: 99999;
+    width: 200px;
+    background: rgba(255, 255, 255, 0.85); /* Default Light Mode */
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 8px;
+    padding: 6px 0;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+    color: var(--color-text-main);
+    font-family: var(--font-main);
+    font-size: 13px;
+    user-select: none;
+}
+
+/* Dark Mode Context Menu */
+body.dark-mode .context-menu {
+    background: rgba(30, 30, 30, 0.6); /* More transparent for glass effect */
+    border: 1px solid rgba(255, 255, 255, 0.15);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4); /* Stronger shadow for depth */
+    color: white;
+}
+
+.menu-item {
+    padding: 8px 16px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: background-color 0.1s;
+}
+
+.menu-item:hover {
+    background-color: rgba(0, 0, 0, 0.06);
+}
+
+body.dark-mode .menu-item:hover {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.menu-separator {
+    height: 1px;
+    background-color: rgba(0, 0, 0, 0.1);
+    margin: 4px 0;
+}
+
+body.dark-mode .menu-separator {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.menu-label {
+    padding: 8px 16px 8px 16px; /* Increased padding */
+    font-size: 11px;
+    color: rgba(0, 0, 0, 0.5);
+    cursor: default;
+    user-select: none;
+    text-align: left;
+    margin: 0;
+}
+
+body.dark-mode .menu-label {
+    color: rgba(255, 255, 255, 0.5);
+}
+
+.menu-icon {
+    opacity: 0.7;
+    width: 16px;
+    height: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.menu-icon svg {
+    display: block;
+    width: 14px;
+    height: 14px;
+}
+
+/* Taskbar Apps (Window Buttons) */
+#taskbar-apps {
+    display: flex;
+    align-items: center;
+    margin-left: 10px;
+    gap: 4px;
+    height: 100%;
+}
+
+.taskbar-app {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    height: 100%; /* Fill taskbar height */
+    background: rgba(255, 255, 255, 0.05);
+    border: none; /* Removed border */
+    border-right: 1px solid rgba(255, 255, 255, 0.1); /* Separator style */
+    border-radius: 0; /* No radius */
+    color: var(--color-text-light);
+    font-size: 13px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    max-width: 160px;
+    min-width: 100px;
+    user-select: none;
+    box-sizing: border-box; /* Ensure padding/border includes in height */
+}
+
+.taskbar-app:first-child {
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.taskbar-app:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.taskbar-app.active {
+    background: rgba(255, 255, 255, 0.25);
+    border-bottom: 3px solid #F2C94C; /* Gold accent */
+    font-weight: 500;
+}
+
+.app-icon, .window-icon {
+    font-size: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.app-icon svg, .window-icon svg {
+    width: 16px;
+    height: 16px;
+}
+
+/* Settings Popup */
+.settings-popup {
+    display: none;
+    position: fixed;
+    top: calc(var(--taskbar-height) + 10px);
+    right: 20px;
+    width: 320px; /* Increased width to accommodate horizontal layout */
+    background: rgba(255, 255, 255, 0.85); /* Default Light Mode */
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    border-radius: 12px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    z-index: 99950; /* Increased Z-Index to be above everything */
+    color: var(--color-text-main);
+    padding: 16px;
+    transform-origin: top right;
+    transition: all 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+    animation: popup-fade 0.2s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+/* Dark Mode Settings Popup */
+body.dark-mode .settings-popup {
+    background: rgba(30, 30, 30, 0.85);
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.5);
+    color: var(--color-text-light);
+}
+
+/* Position when taskbar is at bottom */
+body.taskbar-bottom .settings-popup {
+    top: auto;
+    bottom: calc(var(--taskbar-height) + 10px);
+    transform-origin: bottom right;
+}
+
+/* Ensure minimized/maximized windows don't overlap with bottom taskbar settings */
+body.taskbar-bottom.popup-open .settings-popup {
+    /* Logic handled by z-index, but good to keep in mind */
+}
+
+@keyframes popup-fade {
+    from { opacity: 0; transform: scale(0.95); }
+    to { opacity: 1; transform: scale(1); }
+}
+
+.popup-arrow {
+    position: absolute;
+    top: -6px;
+    right: 20px;
+    width: 12px;
+    height: 12px;
+    background: rgba(255, 255, 255, 0.85); /* Default Light Mode */
+    transform: rotate(45deg);
+    border-left: 1px solid rgba(0, 0, 0, 0.1);
+    border-top: 1px solid rgba(0, 0, 0, 0.1);
+    z-index: 99951; /* Place on top of popup to hide border seam */
+    backdrop-filter: blur(15px);
+    -webkit-backdrop-filter: blur(15px);
+    /* Clip the inner half to prevent double-opacity overlap */
+    clip-path: polygon(-50% -50%, 150% -50%, -50% 150%);
+}
+
+body.dark-mode .popup-arrow {
+    background: rgba(30, 30, 30, 0.85);
+    border-left: 1px solid rgba(255, 255, 255, 0.1);
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+/* Adjust arrow for bottom taskbar */
+body.taskbar-bottom .popup-arrow {
+    top: auto;
+    bottom: -6px;
+    border-left: none;
+    border-top: none;
+    border-right: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    /* Clip the top-left half (which is now inside) to keep bottom-right */
+    clip-path: polygon(150% 150%, 150% -50%, -50% 150%);
+}
+
+body.dark-mode.taskbar-bottom .popup-arrow {
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.settings-group {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+}
+
+.settings-group.horizontal-group {
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.settings-label {
+    font-size: 14px;
+    font-weight: 500;
+    color: var(--color-text-main);
+    margin-bottom: 4px;
+}
+
+body.dark-mode .settings-label {
+    color: rgba(255, 255, 255, 0.7);
+}
+
+.settings-group.horizontal-group .settings-label {
+    margin-bottom: 0;
+}
+
+.settings-divider {
+    height: 1px;
+    background: rgba(0, 0, 0, 0.1);
+    margin: 16px 0;
+}
+
+body.dark-mode .settings-divider {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+/* Switch */
+.switch {
+    position: relative;
+    display: inline-block;
+    width: 48px;
+    height: 24px;
+    align-self: flex-end;
+}
+
+.switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.1);
+    transition: .3s;
+}
+
+body.dark-mode .slider {
+    background-color: rgba(255, 255, 255, 0.1);
+}
+
+.slider:before {
+    position: absolute;
+    content: "";
+    height: 18px;
+    width: 18px;
+    left: 3px;
+    bottom: 3px;
+    background-color: white;
+    transition: .3s;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.2);
+}
+
+.slider.round {
+    border-radius: 24px;
+}
+
+.slider.round:before {
+    border-radius: 50%;
+}
+
+input:checked + .slider {
+    background-color: #F2C94C;
+}
+
+input:checked + .slider:before {
+    transform: translateX(24px);
+}
+
+/* Position Toggles */
+.position-toggles {
+    display: flex;
+    background: rgba(0, 0, 0, 0.05);
+    border-radius: 6px;
+    padding: 2px;
+    /* Adjust width to fit next to label if needed, or let flex handle it */
+    min-width: 140px; 
+}
+
+body.dark-mode .position-toggles {
+    background: rgba(255, 255, 255, 0.05);
+}
+
+.pos-btn {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 8px;
+    color: var(--color-text-main);
+    opacity: 0.6;
+    font-size: 13px;
+    cursor: pointer;
+    border-radius: 4px;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+}
+
+body.dark-mode .pos-btn {
+    color: rgba(255, 255, 255, 0.6);
+    opacity: 1;
+}
+
+.pos-btn.active {
+    background: white;
+    color: #333;
+    opacity: 1;
+    font-weight: 500;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+body.dark-mode .pos-btn.active {
+    background: rgba(255, 255, 255, 0.15);
+    color: white;
+    box-shadow: none;
+}
+
+.pos-btn:hover:not(.active) {
+    color: var(--color-text-main);
+    opacity: 1;
+}
+
+body.dark-mode .pos-btn:hover:not(.active) {
+    color: white;
+}
+
+/* Updates Popup Specifics */
+.updates-popup {
+    right: auto;
+    left: 20px;
+    width: 320px;
+    padding: 0;
+    display: none;
+}
+
+.updates-arrow {
+    right: auto;
+    left: 20px;
+}
+
+.updates-header {
+    padding: 16px 16px 10px 16px;
+    border-bottom: 1px solid rgba(0,0,0,0.05);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+body.dark-mode .updates-header {
+    border-bottom: 1px solid rgba(255,255,255,0.1);
+}
+
+.updates-title {
+    font-weight: 600;
+    font-size: 14px;
+}
+
+.icon-btn {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    border-radius: 4px;
+    color: inherit;
+    opacity: 0.6;
+    transition: all 0.2s;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.icon-btn:hover {
+    background: rgba(0,0,0,0.05);
+    opacity: 1;
+}
+
+body.dark-mode .icon-btn:hover {
+    background: rgba(255,255,255,0.1);
+}
+
+.updates-list {
+    max-height: 280px;
+    overflow-y: auto;
+    padding: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px; /* Space between items */
+}
+
+/* Scrollbar styling */
+.updates-list::-webkit-scrollbar {
+    width: 4px;
+}
+.updates-list::-webkit-scrollbar-thumb {
+    background: rgba(0,0,0,0.2);
+    border-radius: 4px;
+}
+body.dark-mode .updates-list::-webkit-scrollbar-thumb {
+    background: rgba(255,255,255,0.2);
+}
+
+.update-item {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    background: rgba(255,255,255,0.4); /* Light translucent bg */
+    transition: background 0.2s;
+    text-decoration: none;
+    color: inherit;
+    align-items: flex-start;
+}
+
+body.dark-mode .update-item {
+    background: rgba(255,255,255,0.03);
+}
+
+.update-item:hover {
+    background: rgba(255,255,255,0.7);
+}
+
+body.dark-mode .update-item:hover {
+    background: rgba(255,255,255,0.08);
+}
+
+.update-img {
+    width: 40px;
+    height: 40px;
+    border-radius: 8px;
+    object-fit: cover;
+    background-color: #ddd;
+    flex-shrink: 0;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+}
+
+.update-content {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    flex: 1;
+}
+
+.update-msg {
+    font-size: 13px;
+    line-height: 1.4;
+    font-weight: 400;
+}
+
+.update-time {
+    font-size: 11px;
+    opacity: 0.6;
+    margin-top: 2px;
+}
+
+/* PDF Viewer / Resume Window Styles */
+.window-body.pdf-body {
+    display: flex;
+    flex-direction: column;
+    background-color: #525659; /* Standard PDF viewer bg color */
+    height: 100%;
+    overflow: hidden;
+}
+
+.pdf-toolbar {
+    height: 40px;
+    background-color: #323639;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 16px;
+    color: #f1f1f1;
+    font-size: 13px;
+    border-bottom: 1px solid rgba(0,0,0,0.2);
+    flex-shrink: 0;
+    padding: 0 16px;
+}
+
+.pdf-tool {
+    cursor: pointer;
+    opacity: 0.8;
+    transition: opacity 0.2s;
+}
+
+.pdf-tool:hover {
+    opacity: 1;
+}
+
+.pdf-save-btn {
+    background-color: #F2C94C;
+    border: none;
+    border-radius: 4px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #333;
+    cursor: pointer;
+    margin-left: auto; /* Align to right */
+    transition: background-color 0.2s;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.pdf-save-btn:hover {
+    background-color: #dbb440;
+}
+
+.pdf-content {
+    flex: 1;
+    overflow-y: auto;
+    padding: 30px;
+    display: flex;
+    justify-content: center;
+}
+
+.resume-paper {
+    width: 100%;
+    max-width: 800px; /* A4-ish ratio width */
+    min-height: 1000px;
+    background-color: white;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+    padding: 60px;
+    color: #333;
+    font-family: 'Inter', sans-serif;
+    box-sizing: border-box;
+}
+
+/* Resume Typography */
+.resume-header {
+    border-bottom: 2px solid #333;
+    padding-bottom: 20px;
+    margin-bottom: 30px;
+}
+
+.resume-header h1 {
+    margin: 0;
+    font-size: 32px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+}
+
+.resume-subtitle {
+    margin: 5px 0 15px 0;
+    font-size: 18px;
+    color: #666;
+    font-weight: 500;
+}
+
+.resume-contact {
+    font-size: 13px;
+    color: #555;
+}
+
+.resume-section {
+    margin-bottom: 30px;
+}
+
+.resume-section h2 {
+    font-size: 18px;
+    text-transform: uppercase;
+    color: #333;
+    border-bottom: 1px solid #eee;
+    padding-bottom: 8px;
+    margin-bottom: 15px;
+}
+
+.resume-section p {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #444;
+    margin: 0;
+}
+
+.resume-item {
+    margin-bottom: 15px;
+}
+
+.resume-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    margin-bottom: 4px;
+}
+
+.resume-item h3 {
+    margin: 0;
+    font-size: 16px;
+    font-weight: 700;
+}
+
+.resume-item span {
+    font-size: 13px;
+    color: #666;
+    font-weight: 500;
+}
+
+.skills-grid {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+}
+
+.skill-tag {
+    background: #f0f0f0;
+    padding: 4px 10px;
+    border-radius: 4px;
+    font-size: 13px;
+    font-weight: 500;
+    color: #444;
+}
+
+/* Dark mode adjustments for resume (keep paper white but adjust wrapper if needed) */
+body.dark-mode .resume-paper {
+    /* Paper stays white typically for PDF feel, but could dim slightly */
+    filter: brightness(0.95); 
+}
+
+/* Adjustments for taskbar bottom */
+body.taskbar-bottom .updates-popup {
+    top: auto;
+    bottom: calc(var(--taskbar-height) + 10px);
+    transform-origin: bottom left;
+}
+
+body.taskbar-bottom .updates-arrow {
+    top: auto;
+    bottom: -6px;
+    border-left: none;
+    border-top: none;
+    border-right: 1px solid rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+    /* Clip the top-left half (which is now inside) to keep bottom-right */
+    clip-path: polygon(150% 150%, 150% -50%, -50% 150%);
+}
+
+body.dark-mode.taskbar-bottom .updates-arrow {
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+/* Resume lists (real resume content) */
+.resume-section ul { margin: 0; padding-left: 20px; }
+.resume-section li { font-size: 13px; line-height: 1.6; color: #444; margin-bottom: 4px; }
+.resume-item .resume-company { margin-bottom: 4px; font-size: 14px; }
+.resume-item .resume-company strong { font-weight: 700; }
+.resume-item ul { margin: 0 0 4px; padding-left: 20px; }
+.resume-item li { font-size: 13px; line-height: 1.6; color: #444; margin-bottom: 4px; }
+
+/* Embedded real PDF */
+.pdf-content.pdf-embed { padding: 0; overflow: hidden; display: block; }
+.pdf-frame { display: block; width: 100%; height: 100%; border: 0; background: #525659; }
+
+/* Tagline under role */
+.tagline {
+    margin: 0.9rem 0 0 0.2rem;
+    align-self: flex-start;
+    font-size: 0.95rem;
+    font-weight: 400;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    color: rgba(255, 255, 255, 0.82);
+    opacity: 0;
+    animation: gentleReveal 0.6s cubic-bezier(0.22, 1, 0.36, 1) 1.3s forwards;
+}
+.tagline-hook { color: rgb(255 206 101); font-weight: 700; }
+.tagline-types { color: #fff; font-weight: 600; border-bottom: 1px solid rgb(255 206 101 / 0.7); padding-bottom: 1px; }
+
+/* Keep "Salam!" + info icon above the big name so hovering the icon reaches the tooltip */
+.greeting { z-index: 20; }
+.info-icon { cursor: help; }

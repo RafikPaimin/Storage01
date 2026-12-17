@@ -1,0 +1,373 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="description" content="A creative portfolio showcasing my work.">
+    <meta name="theme-color" content="#1a1a1a">
+    <title>Rafik | Portfolio</title>
+    
+    <!-- Fonts: Inter (Optimized: 400 & 700 only) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Pacifico&display=swap" rel="stylesheet">
+    
+    <!-- Inline Critical Variables for Performance -->
+    <style>
+        /* Page Load Animation - Prevents flash */
+        body {
+            opacity: 0;
+            animation: pageReveal 0.4s ease-out 0.1s forwards;
+        }
+        
+        @keyframes pageReveal {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        :root {
+            /* Colors */
+            --color-taskbar-bg: rgba(137, 137, 137, 0.2); /* White Glass */
+            --color-content-bg: #f5f5f5;
+            --color-text-main: #333333;
+            --color-text-light: #ffffff;
+
+            /* Dimensions */
+            --taskbar-height: 40px;
+
+            /* Fonts */
+            --font-main: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            
+            /* Position Configuration */
+            --taskbar-top: 0;
+            --taskbar-bottom: auto;
+            
+            /* Content Padding Vars */
+            --content-pt: var(--taskbar-height);
+            --content-pb: 0;
+
+            /* Window Theme Variables (Default Light) */
+            --win-bg: rgba(255, 255, 255, 0.9);
+            --win-sidebar-bg: rgba(243, 243, 243, 0.8);
+            --win-text: #333333;
+            --win-text-sec: #666666;
+            --win-border: rgba(0, 0, 0, 0.1);
+            --win-hover: rgba(0, 0, 0, 0.05);
+            --win-shadow: 0 10px 30px rgba(0,0,0,0.2);
+        }
+
+        /* Dark Mode Variables */
+        body.dark-mode {
+            --win-bg: rgba(32, 32, 32, 0.9);
+            --win-sidebar-bg: rgba(25, 25, 25, 0.8);
+            --win-text: #ffffff;
+            --win-text-sec: #aaaaaa;
+            --win-border: rgba(255, 255, 255, 0.1);
+            --win-hover: rgba(255, 255, 255, 0.1);
+            --win-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+    </style>
+
+    <!-- Desktop/Tablet Styles (Default) -->
+    <link rel="stylesheet" href="css/desktop.css" media="screen and (min-width: 768px)">
+    <link rel="stylesheet" href="css/window.css" media="screen and (min-width: 768px)">
+    <!-- Mobile Styles -->
+    <link rel="stylesheet" href="css/mobile.css" media="screen and (max-width: 767px)">
+</head>
+<body>
+
+    <!-- Orientation Lock Overlay: blocks tablet/desktop portrait use (see css/desktop.css) -->
+    <div class="orientation-lock">
+        <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="7" y="2" width="10" height="20" rx="2"></rect>
+            <path d="M12 18h.01"></path>
+        </svg>
+        <p>Please rotate your device to landscape mode<br>for the best experience.</p>
+    </div>
+
+    <!-- Background Pattern -->
+    <div class="bg-pattern" style="position: fixed; top: 0; left: 0; width: 100%; height: 100%; z-index: -1; pointer-events: none; overflow: hidden; opacity: 0; animation: bgFadeIn 1.5s ease-out 0.2s forwards;">
+    <style>
+        @keyframes bgFadeIn {
+            from { opacity: 0; transform: scale(1.05); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+        <svg width="100%" height="100%" viewBox="0 0 1920 1080" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+            <style>
+                @keyframes spin-cw { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+                @keyframes spin-ccw { from { transform: rotate(360deg); } to { transform: rotate(0deg); } }
+                @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-20px); } }
+                @keyframes pulse { 0%, 100% { opacity: 0.3; transform: scale(1); } 50% { opacity: 0.8; transform: scale(1.2); } }
+                
+                .anim-spin-cw { animation: spin-cw 30s linear infinite; transform-origin: center; transform-box: fill-box; }
+                .anim-spin-ccw { animation: spin-ccw 40s linear infinite; transform-origin: center; transform-box: fill-box; }
+                .anim-float { animation: float 5s ease-in-out infinite; }
+                .anim-float-delayed { animation: float 6s ease-in-out infinite 1s; }
+                .anim-pulse { animation: pulse 2s ease-in-out infinite; transform-box: fill-box; transform-origin: center; }
+            </style>
+            <defs>
+                <linearGradient id="grad1" x1="0%" y1="0%" x2="100%" y2="100%">
+                    <stop offset="0%" style="stop-color:rgba(93, 87, 165, 0.3);stop-opacity:1" />
+                    <stop offset="100%" style="stop-color:rgba(26, 24, 56, 0.1);stop-opacity:1" />
+                </linearGradient>
+            </defs>
+            
+            <!-- Top Left Cluster (Scaled x2) -->
+            <g transform="translate(100, 150) scale(2.0)">
+                <!-- Rings -->
+                <circle class="anim-spin-cw" cx="0" cy="0" r="120" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                <circle class="anim-spin-ccw" cx="0" cy="0" r="180" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1" />
+                <circle class="anim-spin-cw" cx="0" cy="0" r="240" fill="none" stroke="rgba(255,255,255,0.02)" stroke-width="1" stroke-dasharray="20,10" />
+                
+                <!-- Triangles -->
+                <g class="anim-float">
+                    <polygon points="-50,-50 150,-50 50,150" fill="none" stroke="#F2C94C" stroke-width="2" opacity="0.6" />
+                    <polygon points="20,20 120,20 70,120" fill="rgba(93, 87, 165, 0.4)" />
+                </g>
+                <polygon class="anim-float-delayed" points="-100,50 0,50 -50,150" fill="#1A1838" opacity="0.5" />
+                
+                <!-- Decorative Lines -->
+                <line x1="-150" y1="-50" x2="300" y2="400" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+            </g>
+
+            <!-- Bottom Right Cluster (Scaled x2, adjusted position) -->
+            <g transform="translate(1600, 850) scale(2.0)">
+                <!-- Rings -->
+                <circle class="anim-spin-ccw" cx="0" cy="0" r="150" fill="none" stroke="rgba(255,255,255,0.05)" stroke-width="1" />
+                <circle class="anim-spin-cw" cx="0" cy="0" r="220" fill="none" stroke="rgba(255,255,255,0.03)" stroke-width="1" stroke-dasharray="15,15"/>
+                
+                <!-- Triangles -->
+                <g class="anim-float-delayed">
+                    <polygon points="0,0 -100,200 100,200" fill="none" stroke="#F2C94C" stroke-width="2" opacity="0.5" transform="rotate(30)"/>
+                    <polygon points="-50,-50 -150,100 50,100" fill="rgba(93, 87, 165, 0.3)" transform="rotate(-15)"/>
+                </g>
+                
+                <!-- Small decorative elements -->
+                <rect class="anim-spin-cw" x="-200" y="-200" width="40" height="40" fill="none" stroke="rgba(255,255,255,0.1)" transform="rotate(45)" />
+            </g>
+            
+            <!-- Random Particles -->
+            <!-- Top Right-ish Star -->
+            <path class="anim-pulse" d="M1500 197 C1500 200 1502 200 1503 200 C1502 200 1500 200 1500 203 C1500 200 1498 200 1497 200 C1498 200 1500 200 1500 197 Z" fill="#F2C94C" opacity="0.6" transform="scale(5.0) translate(-300, -40)" />
+            
+            <!-- Bottom Left-ish Star -->
+            <path class="anim-pulse" style="animation-delay: 1.5s;" d="M400 796 C400 799 402 800 404 800 C402 800 400 801 400 804 C400 801 398 800 396 800 C398 800 400 799 400 796 Z" fill="#fff" opacity="0.3" transform="scale(4.0) translate(-100, -200)" />
+            
+            <!-- Center Right-ish Star -->
+            <path class="anim-pulse" style="animation-delay: 3s;" d="M1000 498 C1000 499 1001 500 1002 500 C1001 500 1000 501 1000 502 C1000 501 999 500 998 500 C999 500 1000 499 1000 498 Z" fill="#fff" opacity="0.4" transform="scale(6.0) translate(-166, -83)" />
+        </svg>
+    </div>
+
+    <div class="taskbar">
+        <div class="taskbar-left">
+            <button class="latest-btn shaking" id="latestBtn" aria-label="News" data-tooltip="My Latest Updates">
+                <div class="icon-container">
+                    <svg width="24" height="24" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M12 22c1.1 0 2-.9 2-2h-4c0 1.1.9 2 2 2zm6-6v-5c0-3.07-1.63-5.64-4.5-6.32V4c0-.83-.67-1.5-1.5-1.5s-1.5.67-1.5 1.5v.68C7.64 5.36 6 7.92 6 11v5l-2 2v1h16v-1l-2-2z"/>
+                    </svg>
+                </div>
+                <span class="btn-label">
+                    Rafik Paimin
+                    <div class="notification-dot"></div>
+                </span>
+            </button>
+            <div id="taskbar-apps"></div>
+        </div>
+        <div class="taskbar-right">
+            <span id="clock" class="taskbar-clock" data-tooltip="My Local Time (GMT+8)">00:00 AM</span>
+            <div class="divider"></div>
+            <button class="settings-btn" aria-label="Settings" data-tooltip="Customize Layout">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <circle cx="12" cy="12" r="3"></circle>
+                    <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+                </svg>
+            </button>
+        </div>
+    </div>
+
+    <main class="content">
+        <!-- Desktop Icons Container -->
+        <div class="desktop-icons-container">
+            <!-- Icon 1: About Me (PDF Style) -->
+            <div class="desktop-icon" id="icon-about" draggable="true">
+                <div class="icon-img">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M14 2H6C4.9 2 4 2.9 4 4V20C4 21.1 4.9 22 6 22H18C19.1 22 20 21.1 20 20V8L14 2Z" fill="#E53935"/>
+                        <path d="M14 2V8H20" fill="#FFCDD2"/>
+                        <path d="M16 13H8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M16 17H8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                        <path d="M10 9H8" stroke="white" stroke-width="2" stroke-linecap="round"/>
+                    </svg>
+                </div>
+                <span class="icon-label">Resume.pdf</span>
+            </div>
+
+            <!-- Icon 2: Games Portfolio -->
+            <div class="desktop-icon" id="icon-games" draggable="true">
+                <div class="icon-img">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6H12L10 4H4C2.89543 4 2 4.89543 2 6V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V8C22 6.89543 21.1046 6 20 6Z" fill="#FBC02D"/>
+                        <path d="M20 6H12L10 4H4C2.89543 4 2 4.89543 2 6V8H22V8C22 6.89543 21.1046 6 20 6Z" fill="#F57F17"/>
+                        <path d="M20 8H4C2.89543 8 2 8.89543 2 10V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V10C22 8.89543 21.1046 8 20 8Z" fill="#FDD835"/>
+                    </svg>
+                </div>
+                <span class="icon-label">Games Portfolio</span>
+            </div>
+
+            <!-- Icon 3: Web Portfolio -->
+            <div class="desktop-icon" id="icon-web" draggable="true">
+                <div class="icon-img">
+                    <svg width="48" height="48" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                        <path d="M20 6H12L10 4H4C2.89543 4 2 4.89543 2 6V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V8C22 6.89543 21.1046 6 20 6Z" fill="#FBC02D"/>
+                        <path d="M20 6H12L10 4H4C2.89543 4 2 4.89543 2 6V8H22V8C22 6.89543 21.1046 6 20 6Z" fill="#F57F17"/>
+                        <path d="M20 8H4C2.89543 8 2 8.89543 2 10V18C2 19.1046 2.89543 20 4 20H20C21.1046 20 22 19.1046 22 18V10C22 8.89543 21.1046 8 20 8Z" fill="#FDD835"/>
+                    </svg>
+                </div>
+                <span class="icon-label">Web Portfolio</span>
+            </div>
+        </div>
+
+        <div class="hero-section">
+            <div class="center-frame">
+                <div class="title-group">
+                    <h2 class="greeting" data-tooltip="Means greetings to you">
+                        Salam! 
+                        <span class="info-icon">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <circle cx="12" cy="12" r="10"></circle>
+                                <line x1="12" y1="16" x2="12" y2="12"></line>
+                                <line x1="12" y1="8" x2="12.01" y2="8"></line>
+                            </svg>
+                        </span>
+                    </h2>
+                    <h1 class="name">I am <span class="highlight-name">Rafik</span></h1>
+                    <div class="role-container">
+                        <span class="role">Game & App Developer</span>
+                        <span class="year-badge">since 2015</span>
+                    </div>
+                    <p class="tagline"><strong class="tagline-hook">Got an idea?</strong> I'll build it: <span class="tagline-types">game, web or mobile app.</span></p>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Portfolio Window (Removed, generated dynamically via JS) -->
+    <!-- Custom Context Menu -->
+    <div id="context-menu" class="context-menu">
+        <div class="menu-item" id="menu-refresh">
+            <span class="menu-icon">↻</span> Refresh
+        </div>
+        <div class="menu-item" id="menu-close-all">
+            <span class="menu-icon">✕</span> Close All Opened
+        </div>
+        <div class="menu-separator"></div>
+        <div class="menu-label">
+            Created by Rafik
+        </div>
+    </div>
+
+    <!-- Taskbar App Context Menu -->
+    <div id="taskbar-context-menu" class="context-menu">
+        <div class="menu-item" id="menu-close-app">
+            <span class="menu-icon">✕</span> Close
+        </div>
+    </div>
+
+    <!-- Desktop Icon Context Menu -->
+    <div id="icon-context-menu" class="context-menu">
+        <div class="menu-item" id="menu-icon-open">
+            <span class="menu-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <line x1="10" y1="14" x2="21" y2="3"></line>
+                </svg>
+            </span> Open
+        </div>
+        <div class="menu-item" id="menu-icon-download">
+            <span class="menu-icon">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                    <polyline points="7 10 12 15 17 10"></polyline>
+                    <line x1="12" y1="15" x2="12" y2="3"></line>
+                </svg>
+            </span> Download
+        </div>
+    </div>
+
+    <!-- Updates Popup -->
+    <script src="data/updates.js" defer></script>
+    <script src="data/games.js" defer></script>
+    <script src="data/web.js" defer></script>
+    <div id="updates-popup" class="settings-popup updates-popup">
+        <div class="popup-arrow updates-arrow"></div>
+        <div class="updates-header">
+            <span class="updates-title">Latest Updates</span>
+        </div>
+        <div class="updates-list" id="updates-list">
+            <!-- Updates will be injected here -->
+        </div>
+    </div>
+
+    <!-- Settings Popup -->
+    <div id="settings-popup" class="settings-popup">
+        <div class="popup-arrow"></div>
+        <div class="settings-group horizontal-group">
+            <div class="settings-label">
+                <span>Dark Mode</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="dark-mode-toggle">
+                <span class="slider round"></span>
+            </label>
+        </div>
+        <div class="settings-divider"></div>
+        <div class="settings-group horizontal-group" style="display: none;">
+            <div class="settings-label">
+                <span>Drag Icons</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="drag-icon-toggle">
+                <span class="slider round"></span>
+            </label>
+        </div>
+        <div class="settings-divider" style="display: none;"></div>
+        <div class="settings-group horizontal-group">
+            <div class="settings-label">
+                <span>Disable Double-Click</span>
+            </div>
+            <label class="switch">
+                <input type="checkbox" id="single-click-toggle">
+                <span class="slider round"></span>
+            </label>
+        </div>
+        <div class="settings-divider"></div>
+        <div class="settings-group horizontal-group">
+            <div class="settings-label">
+                <span>Taskbar Position</span>
+            </div>
+            <div class="position-toggles">
+                <button id="pos-top" class="pos-btn active">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+                        <line x1="2" y1="8" x2="22" y2="8"></line>
+                    </svg>
+                    Top
+                </button>
+                <button id="pos-bottom" class="pos-btn">
+                    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="2" width="20" height="20" rx="2" ry="2"></rect>
+                        <line x1="2" y1="16" x2="22" y2="16"></line>
+                    </svg>
+                    Bottom
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/main.js" defer></script>
+    <script src="js/mobile.js" defer></script>
+
+</body>
+</html>
