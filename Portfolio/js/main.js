@@ -331,7 +331,7 @@ const contentData = {
     'icon-about': {
         title: 'Resume',
         items: [
-            { icon: '📄', label: 'Resume.pdf', sub: 'PDF Document' },
+            { icon: '📄', label: 'My Resume.pdf', sub: 'PDF Document' },
             { icon: '📄', label: 'Cover_Letter.docx', sub: 'Word Document' },
             { icon: '🎓', label: 'Certificates', sub: 'Folder' },
             { icon: '👤', label: 'Profile', sub: 'Personal Info' }
@@ -625,7 +625,7 @@ function createWindow(id) {
             <div class="window-header">
                 <div class="window-title">
                     <span class="window-icon">${iconSvg}</span>
-                    <span class="window-title-text">Resume.pdf</span>
+                    <span class="window-title-text">My Resume.pdf</span>
                 </div>
                 <div class="window-controls">
                     <button class="win-btn minimize">─</button>
@@ -650,7 +650,7 @@ function createWindow(id) {
                     </button>
                 </div>
                 <div class="pdf-content pdf-embed">
-                    <iframe class="pdf-frame" src="${RESUME_URL}" title="Resume.pdf"></iframe>
+                    <iframe class="pdf-frame" src="${RESUME_URL}" title="My Resume.pdf"></iframe>
                 </div>
             </div>
         `;
@@ -1451,7 +1451,7 @@ if (menuIconDownload) {
             // Creating a dummy anchor to trigger download
             const link = document.createElement('a');
             link.href = RESUME_DOWNLOAD_URL;
-            link.download = 'Resume.pdf';
+            link.download = 'My Resume.pdf';
             document.body.appendChild(link);
             link.click();
             document.body.removeChild(link);
