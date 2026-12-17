@@ -439,7 +439,7 @@ function setupGamesBrowser(windowEl, grid, games) {
             : '';
         const shots = g.screenshots && g.screenshots.length
             ? g.screenshots.map((u, i) => `<a href="${escHtml(u)}" data-shot="${i}"><img src="${escHtml(u)}" alt="${escHtml(g.title)} screenshot" loading="lazy"></a>`).join('')
-            : '<div class="game-shot-empty">Screenshots coming soon</div>';
+            : `<div class="game-shot-empty">${g.confidential ? '🔒 Confidential' : 'Screenshots coming soon'}</div>`;
         grid.innerHTML = `
             <div class="game-detail">
                 <button class="game-back" type="button">‹ Back</button>

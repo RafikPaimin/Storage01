@@ -75,6 +75,7 @@ window.gamesData = [
         summary: 'Complete supermarket simulation built in a 3-week sprint. Core mechanics: item picking, shelf restocking and adjustment, shopping cart management, and counter checkout.',
         cover: 'images/thumbs/supermarket-simulator.jpg',
         video: '',
+        confidential: true,
         screenshots: []
     },
     {

@@ -3737,6 +3737,7 @@ window.gamesData = [
         summary: 'Complete supermarket simulation built in a 3-week sprint. Core mechanics: item picking, shelf restocking and adjustment, shopping cart management, and counter checkout.',
         cover: 'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/thumbs/supermarket-simulator.jpg',
         video: '',
+        confidential: true,
         screenshots: []
     },
     {
@@ -4395,7 +4396,7 @@ function setupGamesBrowser(windowEl, grid, games) {
             : '';
         const shots = g.screenshots && g.screenshots.length
             ? g.screenshots.map((u, i) => `<a href="${escHtml(u)}" data-shot="${i}"><img src="${escHtml(u)}" alt="${escHtml(g.title)} screenshot" loading="lazy"></a>`).join('')
-            : '<div class="game-shot-empty">Screenshots coming soon</div>';
+            : `<div class="game-shot-empty">${g.confidential ? '🔒 Confidential' : 'Screenshots coming soon'}</div>`;
         grid.innerHTML = `
             <div class="game-detail">
                 <button class="game-back" type="button">‹ Back</button>
