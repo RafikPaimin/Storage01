@@ -139,7 +139,7 @@ window.gamesData = [
         summary: 'Mobile card game, formerly titled BoBoiBoy Galaxy Card.',
         cover: 'images/thumbs/monsta-galaxy-card.webp',
         fit: 'contain',
-        video: 'UJ8xMxKWt7c',
+        video: 'jbSR--IMOQs',
         screenshots: []
     },
     {
