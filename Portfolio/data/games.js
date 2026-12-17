@@ -53,7 +53,14 @@ window.gamesData = [
         summary: 'Game for Perodua, made for the EV tablet as in-car entertainment.',
         cover: 'images/thumbs/word-rice.jpg',
         video: '',
-        screenshots: []
+        screenshots: [
+            'images/word-rice/shot-01.webp',
+            'images/word-rice/shot-02.webp',
+            'images/word-rice/shot-03.webp',
+            'images/word-rice/shot-04.webp',
+            'images/word-rice/shot-05.webp',
+            'images/word-rice/shot-06.webp'
+        ]
     },
     {
         id: 'supermarket-simulator',

@@ -3715,7 +3715,14 @@ window.gamesData = [
         summary: 'Game for Perodua, made for the EV tablet as in-car entertainment.',
         cover: 'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/thumbs/word-rice.jpg',
         video: '',
-        screenshots: []
+        screenshots: [
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/word-rice/shot-01.webp',
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/word-rice/shot-02.webp',
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/word-rice/shot-03.webp',
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/word-rice/shot-04.webp',
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/word-rice/shot-05.webp',
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/word-rice/shot-06.webp'
+        ]
     },
     {
         id: 'supermarket-simulator',
