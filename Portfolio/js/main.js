@@ -25,7 +25,7 @@ setInterval(updateTime, 1000);
 // Global State Variables
 let isDarkMode = false;
 let isDragEnabled = false; // Default: Off
-let isSingleClickOpen = false; // Default: Off (Double click)
+let isSingleClickOpen = true; // Default: On ("Disable Double-Click" toggle on = single click opens)
 
 // Load Settings from LocalStorage
 function loadSettings() {
@@ -65,10 +65,10 @@ function loadSettings() {
     }
 
     // Apply Single Click
-    if (savedSingleClick === 'true') {
-        isSingleClickOpen = true;
-        if (_toggleSingleClick) _toggleSingleClick.checked = true;
+    if (savedSingleClick === 'false') {
+        isSingleClickOpen = false;
     }
+    if (_toggleSingleClick) _toggleSingleClick.checked = isSingleClickOpen;
 }
 
 // Call loadSettings on startup
