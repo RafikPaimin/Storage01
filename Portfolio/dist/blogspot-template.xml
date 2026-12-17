@@ -3760,7 +3760,12 @@ window.gamesData = [
         summary: 'Educational mobile game that teaches Rumi-to-Jawi script conversion. Designed, programmed and launched on Android and iOS over 4 months.',
         cover: 'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/thumbs/jawi-rumiverse.jpg',
         video: '',
-        screenshots: []
+        screenshots: [
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/jawi-rumiverse/shot-01.webp',
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/jawi-rumiverse/shot-02.webp',
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/jawi-rumiverse/shot-03.webp',
+            'https://cdn.jsdelivr.net/gh/RafikPaimin/Storage01@main/Portfolio/Images/jawi-rumiverse/shot-04.webp'
+        ]
     },
     {
         id: 'togather-island',
